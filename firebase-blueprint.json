@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, onboarding compliance state, UI preferences, and cloud backup settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "providerId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "legalAccepted": {
+          "type": "boolean"
+        },
+        "legalVersion": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "guidesCollapsed": {
+          "type": "boolean"
+        },
+        "autoCloudBackup": {
+          "type": "boolean"
+        },
+        "defaultF0Method": {
+          "type": "string",
+          "enum": ["rmvpe", "fcpe", "harvest", "crepe", "pm"],
+          "maxLength": 16
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["th-EN", "th", "en"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "providerId",
+        "photoURL",
+        "legalAccepted",
+        "legalVersion",
+        "guidesCollapsed",
+        "autoCloudBackup",
+        "defaultF0Method",
+        "preferredLanguage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ToolManifestItem": {
+      "title": "ToolManifestItem",
+      "description": "Tracks user-confirmed studio tools and weights downloaded during onboarding or settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toolId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "sizeMb": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "downloading", "completed"],
+          "maxLength": 32
+        },
+        "checksumVerified": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "toolId",
+        "name",
+        "category",
+        "version",
+        "sizeMb",
+        "status",
+        "checksumVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioBackup": {
+      "title": "StudioBackup",
+      "description": "User workspace snapshot storing inference defaults, Python-C++ bridge configuration, and project counts.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "activeModel": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "inferenceSettings": {
+          "type": "object"
+        },
+        "bridgeSettings": {
+          "type": "object"
+        },
+        "openUtauCount": {
+          "type": "number"
+        },
+        "experimentsCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "label",
+        "notes",
+        "activeModel",
+        "inferenceSettings",
+        "bridgeSettings",
+        "openUtauCount",
+        "experimentsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only user profile and studio preferences."
+    },
+    "/users/{userId}/toolManifest/{toolId}": {
+      "schema": { "$ref": "#/entities/ToolManifestItem" },
+      "description": "Owner-only tool download manifest items."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/StudioBackup" },
+      "description": "Owner-only cloud backup snapshots of studio settings and workspace state."
+    }
+  }
+}

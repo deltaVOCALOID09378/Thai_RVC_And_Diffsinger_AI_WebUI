@@ -1,0 +1,48 @@
+{
+  "name": "DELTA_RVC_IPC_PROTOCOL",
+  "version": 1,
+  "magicHex": "0x50564352",
+  "magicAscii": "RVCP",
+  "headerBytes": 4096,
+  "maxFrames": 131072,
+  "inputOffset": 4096,
+  "outputOffset": 528384,
+  "mapBytes": 1052672,
+  "statusTextOffset": 128,
+  "statusTextBytes": 512,
+  "offsets": {
+    "magic": 0,
+    "protocolVersion": 4,
+    "workerState": 8,
+    "requestSequence": 12,
+    "responseSequence": 16,
+    "frames": 20,
+    "sampleRate": 24,
+    "pitch": 32,
+    "formant": 36,
+    "indexRate": 40,
+    "rmsMix": 44,
+    "threshold": 48,
+    "inferMs": 56,
+    "f0Method": 64,
+    "heartbeatMs": 72
+  },
+  "statusCodes": {
+    "off": 0,
+    "starting": 1,
+    "loading": 2,
+    "ready": 3,
+    "error": -1,
+    "stop": -2
+  },
+  "f0Methods": ["rmvpe", "fcpe", "pm"],
+  "pathDiscovery": {
+    "embeddedPythonRelative": "runtime/python.exe",
+    "workerScriptRelative": "RVCRealtimeVST/worker/rvc_worker.py",
+    "coreWebUiEntry": "Program.py",
+    "realtimeGuiEntry": "realtime_gui.py",
+    "weightsDir": "assets/weights",
+    "indicesDir": "assets/indices",
+    "logsDir": "logs"
+  }
+}

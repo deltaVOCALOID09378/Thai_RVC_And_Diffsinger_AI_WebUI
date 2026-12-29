@@ -1,0 +1,330 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net — default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'providerId',
+          'photoURL',
+          'legalAccepted',
+          'legalVersion',
+          'guidesCollapsed',
+          'autoCloudBackup',
+          'defaultF0Method',
+          'preferredLanguage',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'providerId',
+          'photoURL',
+          'legalAccepted',
+          'legalVersion',
+          'guidesCollapsed',
+          'autoCloudBackup',
+          'defaultF0Method',
+          'preferredLanguage',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() <= 254
+        && data.providerId is string
+        && data.providerId.size() <= 64
+        && data.photoURL is string
+        && data.photoURL.size() <= 1024
+        && data.legalAccepted is bool
+        && data.legalVersion is string
+        && data.legalVersion.size() <= 32
+        && data.guidesCollapsed is bool
+        && data.autoCloudBackup is bool
+        && data.defaultF0Method is string
+        && data.defaultF0Method.size() <= 16
+        && data.defaultF0Method in ['rmvpe', 'fcpe', 'harvest', 'crepe', 'pm']
+        && data.preferredLanguage is string
+        && data.preferredLanguage.size() <= 16
+        && data.preferredLanguage in ['th-EN', 'th', 'en']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidToolManifestItem(data, userId, toolId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'toolId',
+          'name',
+          'category',
+          'version',
+          'sizeMb',
+          'status',
+          'checksumVerified',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'toolId',
+          'name',
+          'category',
+          'version',
+          'sizeMb',
+          'status',
+          'checksumVerified',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.toolId is string
+        && data.toolId == toolId
+        && data.toolId.size() >= 1
+        && data.toolId.size() <= 64
+        && data.toolId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 160
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 64
+        && data.version is string
+        && data.version.size() >= 1
+        && data.version.size() <= 32
+        && data.sizeMb is number
+        && data.sizeMb >= 0
+        && data.sizeMb <= 50000
+        && data.status is string
+        && data.status.size() <= 32
+        && data.status in ['pending', 'downloading', 'completed']
+        && data.checksumVerified is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInferenceSettings(cfg) {
+      return cfg is map
+        && cfg.keys().hasAll(['pitch', 'f0Method', 'indexRate', 'protect', 'rmsMixRate', 'filterRadius'])
+        && cfg.keys().hasOnly(['pitch', 'f0Method', 'indexRate', 'protect', 'rmsMixRate', 'filterRadius'])
+        && cfg.pitch is number && cfg.pitch >= -24 && cfg.pitch <= 24
+        && cfg.f0Method is string && cfg.f0Method.size() <= 16 && cfg.f0Method in ['rmvpe', 'fcpe', 'harvest', 'crepe', 'pm']
+        && cfg.indexRate is number && cfg.indexRate >= 0 && cfg.indexRate <= 1
+        && cfg.protect is number && cfg.protect >= 0 && cfg.protect <= 0.5
+        && cfg.rmsMixRate is number && cfg.rmsMixRate >= 0 && cfg.rmsMixRate <= 1
+        && cfg.filterRadius is number && cfg.filterRadius >= 0 && cfg.filterRadius <= 7;
+    }
+
+    function isValidBridgeSettings(cfg) {
+      return cfg is map
+        && cfg.keys().hasAll(['sampleRate', 'blockMs', 'crossfadeMs', 'extraMs', 'f0Method'])
+        && cfg.keys().hasOnly(['sampleRate', 'blockMs', 'crossfadeMs', 'extraMs', 'f0Method'])
+        && cfg.sampleRate is number && cfg.sampleRate >= 16000 && cfg.sampleRate <= 192000
+        && cfg.blockMs is number && cfg.blockMs >= 20 && cfg.blockMs <= 1000
+        && cfg.crossfadeMs is number && cfg.crossfadeMs >= 10 && cfg.crossfadeMs <= 250
+        && cfg.extraMs is number && cfg.extraMs >= 200 && cfg.extraMs <= 5000
+        && cfg.f0Method is string && cfg.f0Method.size() <= 16 && cfg.f0Method in ['rmvpe', 'fcpe', 'pm'];
+    }
+
+    function isValidStudioBackup(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'label',
+          'notes',
+          'activeModel',
+          'inferenceSettings',
+          'bridgeSettings',
+          'openUtauCount',
+          'experimentsCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'label',
+          'notes',
+          'activeModel',
+          'inferenceSettings',
+          'bridgeSettings',
+          'openUtauCount',
+          'experimentsCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 120
+        && data.notes is string
+        && data.notes.size() <= 500
+        && data.activeModel is string
+        && data.activeModel.size() <= 160
+        && isValidInferenceSettings(data.inferenceSettings)
+        && isValidBridgeSettings(data.bridgeSettings)
+        && data.openUtauCount is number
+        && data.openUtauCount >= 0
+        && data.openUtauCount <= 1000
+        && data.experimentsCount is number
+        && data.experimentsCount >= 0
+        && data.experimentsCount <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Accept legal compliance
+          incoming().diff(existing()).affectedKeys().hasOnly(['legalAccepted', 'legalVersion', 'updatedAt']) ||
+          // Action 2: Update studio preferences & profile info
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'email',
+            'providerId',
+            'photoURL',
+            'guidesCollapsed',
+            'autoCloudBackup',
+            'defaultF0Method',
+            'preferredLanguage',
+            'updatedAt'
+          ]) ||
+          // Action 3: Combined profile sync + legal confirmation
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'email',
+            'providerId',
+            'photoURL',
+            'legalAccepted',
+            'legalVersion',
+            'guidesCollapsed',
+            'autoCloudBackup',
+            'defaultF0Method',
+            'preferredLanguage',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+
+      match /toolManifest/{toolId} {
+        allow get: if isValidId(userId) && isValidId(toolId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(toolId)
+          && isOwner(userId)
+          && isValidToolManifestItem(incoming(), userId, toolId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(toolId)
+          && isOwner(userId)
+          && isValidToolManifestItem(incoming(), userId, toolId)
+          && existing().status != 'completed'
+          && incoming().ownerId == existing().ownerId
+          && incoming().toolId == existing().toolId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'checksumVerified', 'version', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isVerified() && isValidId(userId) && isValidId(toolId) && isOwner(userId);
+      }
+
+      match /backups/{backupId} {
+        allow get: if isValidId(userId) && isValidId(backupId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(backupId)
+          && isOwner(userId)
+          && isValidStudioBackup(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(backupId)
+          && isOwner(userId)
+          && isValidStudioBackup(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'notes', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isVerified() && isValidId(userId) && isValidId(backupId) && isOwner(userId);
+      }
+    }
+  }
+}

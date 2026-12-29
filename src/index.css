@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #1a1a1a;
+  --bg-surface: #222222;
+  --bg-surface-elevated: #262626;
+  --border-hairline: #333333;
+  --border-strong: #444444;
+  --accent-primary: #cc2200;
+  --accent-hover: #ff4422;
+  --accent-pressed: #991100;
+  --text-primary: #f0f0f0;
+  --text-secondary: #b0b0b0;
+  --text-muted: #808080;
+}
+
+@layer base {
+  body {
+    font-family: 'Leelawadee UI', 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  input[type='range'],
+  input[type='radio'],
+  input[type='checkbox'] {
+    accent-color: #cc2200;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3a3a3a #1a1a1a;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
